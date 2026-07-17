@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALTER·EGO Rewards Admin</title>
+  <link rel="stylesheet" href="../css/style.css?v=20260717-glass-compact-a1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+<main class="admin-shell">
+  <div id="admin-login-gate" class="admin-login-gate">
+    <div class="modal-card admin-auth-card">
+      <img src="../archivos/A.E BLANCO.png" alt="ALTER EGO" class="admin-auth-logo">
+      <span class="eyebrow">ACCESO RESTRINGIDO</span><h2>Panel de control</h2>
+      <p>Ingresa con la cuenta administrativa creada en Firebase Authentication.</p>
+      <div class="field-group"><label for="admin-email">CORREO</label><input id="admin-email" type="email" class="input-item" autocomplete="username" inputmode="email" placeholder="johpser@gmail.com" spellcheck="false"></div>
+      <div class="field-group"><label>CONTRASEÑA</label><input id="admin-password" type="password" class="input-item" autocomplete="current-password"></div>
+      <button id="btn-admin-login" class="btn-primary" type="button"><span class="admin-login-label">Ingresar</span></button><p id="admin-login-error" class="form-error" role="alert" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="admin-app" class="glass-shell" hidden>
+    <header class="topbar"><div><span class="eyebrow">PANEL DE CONTROL</span><div class="brand-word">ALTER<span class="brand-dot">·</span>EGO Rewards</div></div><button class="nav-link" id="btn-admin-logout" title="Cerrar sesión"><i class="fa-solid fa-right-from-bracket"></i></button></header>
+    <div class="admin-grid">
+      <section class="content-card admin-redemption-card">
+        <div class="section-head"><div><span class="eyebrow">CANJES</span><h2>Validar beneficio</h2><p>Escanea el QR del cliente o escribe el código de respaldo.</p></div><button id="btn-open-redeem-scanner" class="btn-primary"><i class="fa-solid fa-qrcode"></i> Escanear QR</button></div>
+        <div class="redeem-search-row"><input id="redeem-token" class="input-item" placeholder="Token o código AE-..."><button id="btn-find-redemption" class="btn-secondary">Buscar</button></div>
+        <div id="redemption-result" class="validation-empty">Aún no has consultado ningún canje.</div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-head"><div><h2>Clientes</h2><p>Consulta saldos, movimientos y carga puntos.</p></div></div>
+        <div class="admin-search"><select id="search-tipo" class="input-item"><option>DNI</option><option>CE</option><option>PASAPORTE</option></select><input id="search-dni" class="input-item search-input" placeholder="Número de documento"><button id="btn-search" class="btn-primary">Buscar</button><button id="btn-clear" class="btn-secondary">Limpiar</button></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>Cliente</th><th>Documento</th><th>Saldo</th><th>Sumar</th><th>Historial</th></tr></thead><tbody id="tabla-usuarios"></tbody></table></div>
+      </section>
+      <section class="content-card">
+        <div class="section-head"><div><h2>Promociones</h2><p>Crea y administra los beneficios canjeables.</p></div><button id="btn-new-promo" class="icon-btn"><i class="fa-solid fa-plus"></i></button></div>
+        <div id="promo-admin-list" class="promo-admin-list"><p class="table-status">Cargando promociones…</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="modal-redeem-scanner" class="modal-glass"><div class="modal-card"><div class="section-head"><div><span class="eyebrow">VALIDACIÓN</span><h2>Escanear QR</h2></div><button id="btn-close-redeem-scanner" class="icon-btn"><i class="fa-solid fa-xmark"></i></button></div><div id="redeem-reader" style="width:100%;margin-top:18px"></div></div></div>
+<div id="modal-points" class="modal-glass"><div class="modal-card"><h3>Sumar puntos</h3><p id="points-client"></p><div class="field-group" style="margin-top:18px"><label>CANTIDAD</label><input id="points-amount" type="number" min="1" class="input-item"></div><div class="field-group"><label>MOTIVO</label><input id="points-reason" class="input-item"></div><div style="display:grid;gap:9px"><button id="btn-save-points" class="btn-primary">Guardar puntos</button><button class="btn-secondary js-close" data-modal="modal-points">Cancelar</button></div></div></div>
+<div id="modal-promo" class="modal-glass"><div class="modal-card" style="width:min(620px,100%);text-align:left"><div class="section-head"><div><span class="eyebrow">BENEFICIO</span><h2 id="promo-modal-title">Nueva promoción</h2></div><button class="icon-btn js-close" data-modal="modal-promo"><i class="fa-solid fa-xmark"></i></button></div><form id="promo-form" class="form-grid"><input id="promo-id" type="hidden"><div class="field-group full"><label>TÍTULO</label><input id="promo-title" class="input-item" required></div><div class="field-group full"><label>DESCRIPCIÓN</label><textarea id="promo-description" class="input-item textarea"></textarea></div><div class="field-group"><label>PUNTOS</label><input id="promo-points" type="number" min="1" class="input-item" required></div><div class="field-group"><label>CATEGORÍA</label><input id="promo-category" class="input-item"></div><div class="field-group"><label>ICONO</label><select id="promo-icon" class="input-item"><option value="fa-gift">Regalo</option><option value="fa-credit-card">Gift Card</option><option value="fa-scissors">Corte</option><option value="fa-droplet">Hidratación</option><option value="fa-wind">Brushing</option><option value="fa-bag-shopping">Producto</option><option value="fa-crown">VIP</option><option value="fa-palette">Color</option><option value="fa-wand-magic-sparkles">Cambio de look</option><option value="fa-sun">Mechas</option><option value="fa-hand-sparkles">Manicure</option><option value="fa-shoe-prints">Pedicure</option></select></div><div class="field-group"><label>ESTADO</label><select id="promo-active" class="input-item"><option value="true">Activa</option><option value="false">Oculta</option></select></div><label class="field-group full check-line"><input id="promo-featured" type="checkbox"> Mostrar como destacada</label><button class="btn-primary full" type="submit">Guardar promoción</button></form></div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import {listarTodos,buscarCliente,limpiarBusqueda,toggleHistorial,obtenerPromociones,sumarPuntosAdmin,guardarPromocion,eliminarPromocion,buscarCanjePorToken,validarCanjeAdmin} from "../js/script.js?v=20260717-admin-login-fix-2";
+const app=initializeApp({apiKey:"AIzaSyBXiHQc-Rt9lhRKx8dU7pLa84CWOnjmpvY",authDomain:"canje-2b137.firebaseapp.com",projectId:"canje-2b137",storageBucket:"canje-2b137.firebasestorage.app",messagingSenderId:"687835222069",appId:"1:687835222069:web:98ca5473763c883d75217c"});
+const db=getFirestore(app),auth=getAuth(app);window.db=db;
+const $=id=>document.getElementById(id),show=id=>$(id).style.display='flex',hide=id=>$(id).style.display='none';let selectedUser='',promos=[],selectedRedemption=null,redeemScanner=null,scannerBusy=false;
+const date=v=>{const d=v?.toDate?v.toDate():v?new Date(v):null;return d&&!isNaN(d)?d.toLocaleString('es-PE'):'—'};
+
+const friendlyAuthError=(code='')=>({
+  'auth/invalid-email':'Escribe el correo completo, por ejemplo: johpser@gmail.com.',
+  'auth/missing-password':'Escribe la contraseña.',
+  'auth/invalid-credential':'El correo o la contraseña no coinciden con Firebase Authentication.',
+  'auth/user-not-found':'No existe un usuario con ese correo en Firebase Authentication.',
+  'auth/wrong-password':'La contraseña es incorrecta.',
+  'auth/too-many-requests':'Se hicieron demasiados intentos. Espera unos minutos y vuelve a probar.',
+  'auth/network-request-failed':'No se pudo conectar con Firebase. Revisa tu conexión.',
+  'auth/operation-not-allowed':'Debes activar Correo electrónico/contraseña en Firebase Authentication.'
+}[code]||`No se pudo iniciar sesión (${code||'error desconocido'}).`);
+
+async function isAuthorizedAdmin(user){
+  if(!user) return false;
+  const snap=await getDoc(doc(db,'admins',user.uid));
+  return snap.exists() && snap.data()?.active === true;
+}
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    $('admin-app').hidden=true;
+    $('admin-login-gate').style.display='grid';
+    return;
+  }
+  try{
+    const allowed=await isAuthorizedAdmin(user);
+    if(!allowed){
+      $('admin-login-error').textContent='La cuenta existe, pero no está autorizada como administradora. Revisa el UID y active: true en la colección admins.';
+      await signOut(auth);
+      return;
+    }
+    $('admin-login-gate').style.display='none';
+    $('admin-app').hidden=false;
+    await initAdmin();
+  }catch(err){
+    console.error('Error verificando administrador:',err);
+    $('admin-login-error').textContent='No se pudo verificar el permiso de administrador. Revisa las reglas de Firestore y el documento admins/UID.';
+    await signOut(auth);
+  }
+});
+
+async function adminLogin(){
+  const email=$('admin-email').value.trim().toLowerCase();
+  const password=$('admin-password').value;
+  const errorBox=$('admin-login-error');
+  const button=$('btn-admin-login');
+  errorBox.textContent='';
+  if(!email || !email.includes('@') || !email.includes('.')){
+    errorBox.textContent='Escribe el correo completo. No uses solo “johpser”; usa johpser@gmail.com.';
+    $('admin-email').focus();
+    return;
+  }
+  if(!password){
+    errorBox.textContent='Escribe la contraseña creada en Firebase Authentication.';
+    $('admin-password').focus();
+    return;
+  }
+  button.disabled=true;
+  button.classList.add('is-loading');
+  button.querySelector('.admin-login-label').textContent='Verificando…';
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+  }catch(err){
+    console.error('Firebase Auth:',err.code,err.message);
+    errorBox.textContent=friendlyAuthError(err.code);
+  }finally{
+    button.disabled=false;
+    button.classList.remove('is-loading');
+    button.querySelector('.admin-login-label').textContent='Ingresar';
+  }
+}
+$('btn-admin-login').onclick=adminLogin;
+$('admin-email').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});
+$('admin-password').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});
+$('btn-admin-logout').onclick=()=>signOut(auth);
+
+async function initAdmin(){await Promise.all([listarTodos(db),loadPromos()])}
+async function loadPromos(){promos=await obtenerPromociones(db,true);$('promo-admin-list').innerHTML=promos.map(p=>`<div class="promo-admin-item"><div><strong>${p.titulo}</strong><p>${p.puntos} pts · ${p.categoria||'Promociones'} · ${p.activa===false?'Oculta':'Activa'}</p></div><div class="promo-admin-actions"><button class="icon-btn js-edit-promo" data-id="${p.id}"><i class="fa-solid fa-pen"></i></button><button class="icon-btn js-delete-promo" data-id="${p.id}"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')||'<p class="table-status">No hay promociones.</p>'}
+$('btn-search').onclick=()=>buscarCliente(db);$('btn-clear').onclick=()=>limpiarBusqueda(db);
+$('tabla-usuarios').addEventListener('click',e=>{const add=e.target.closest('.js-add-points'),hist=e.target.closest('.js-history');if(add){selectedUser=add.dataset.id;$('points-client').textContent=`Cliente: ${add.dataset.name}`;show('modal-points')}if(hist)toggleHistorial(hist.dataset.id)});
+$('btn-save-points').onclick=async()=>{try{await sumarPuntosAdmin(db,selectedUser,$('points-amount').value,$('points-reason').value);hide('modal-points');await listarTodos(db)}catch(e){alert(e.message)}};
+function openPromo(p={}){$('promo-id').value=p.id||'';$('promo-title').value=p.titulo||'';$('promo-description').value=p.descripcion||'';$('promo-points').value=p.puntos||'';$('promo-category').value=p.categoria||'';$('promo-icon').value=p.icono||'fa-gift';$('promo-active').value=String(p.activa!==false);$('promo-featured').checked=!!p.destacada;$('promo-modal-title').textContent=p.id?'Editar promoción':'Nueva promoción';show('modal-promo')}
+$('btn-new-promo').onclick=()=>openPromo();$('promo-admin-list').addEventListener('click',async e=>{const edit=e.target.closest('.js-edit-promo'),del=e.target.closest('.js-delete-promo');if(edit)openPromo(promos.find(p=>p.id===edit.dataset.id));if(del&&confirm('¿Eliminar esta promoción?')){await eliminarPromocion(db,del.dataset.id);await loadPromos()}});
+$('promo-form').onsubmit=async e=>{e.preventDefault();try{await guardarPromocion(db,{titulo:$('promo-title').value,descripcion:$('promo-description').value,puntos:$('promo-points').value,categoria:$('promo-category').value,icono:$('promo-icon').value,activa:$('promo-active').value==='true',destacada:$('promo-featured').checked},$('promo-id').value);hide('modal-promo');await loadPromos()}catch(err){alert(err.message)}};
+
+document.querySelectorAll('.js-close').forEach(b=>b.onclick=()=>hide(b.dataset.modal));
+async function findRedemption(value){const box=$('redemption-result');box.innerHTML='<div class="validation-empty">Consultando…</div>';try{selectedRedemption=await buscarCanjePorToken(db,value);renderRedemption(selectedRedemption)}catch(e){selectedRedemption=null;box.innerHTML=`<div class="validation-error"><i class="fa-solid fa-circle-exclamation"></i><strong>No válido</strong><span>${e.message}</span></div>`}}
+function renderRedemption(c){const status={pending:'Pendiente',used:'Utilizado',expired:'Vencido',cancelled:'Cancelado'}[c.status]||c.status;const canUse=c.status==='pending';$('redemption-result').innerHTML=`<div class="validation-card"><div class="validation-head"><span class="coupon-pill ${c.status}">${status}</span><strong>${c.codigo||''}</strong></div><h3>${c.rewardName||'Beneficio'}</h3><div class="validation-data"><span>Cliente</span><b>${c.customerName||'—'}</b><span>Documento</span><b>${c.documentType||''} ${String(c.documentNumber||'').replace(/.(?=.{4})/g,'•')}</b><span>Puntos usados</span><b>${c.pointsUsed||0}</b><span>Creado</span><b>${date(c.createdAt)}</b><span>Vence</span><b>${date(c.expiresAt)}</b>${c.usedAt?`<span>Utilizado</span><b>${date(c.usedAt)} · ${c.usedAtBranch||''}</b>`:''}</div>${canUse?`<div class="field-group"><label>SEDE DE USO</label><select id="validation-branch" class="input-item"><option value="">Seleccionar sede</option><option>Surco - Av. El Polo 231</option><option>Jockey</option><option>San Isidro - Av. Conquistadores 905</option></select></div><button id="btn-validate-redemption" class="btn-primary">Validar y marcar como utilizado</button>`:''}</div>`;if(canUse)$('btn-validate-redemption').onclick=validateCurrent}
+async function validateCurrent(){const sede=$('validation-branch').value;if(!confirm('¿Confirmas que el cliente está usando este beneficio ahora?'))return;try{await validarCanjeAdmin(db,selectedRedemption.id,sede,auth.currentUser?.email);alert('Beneficio validado correctamente. Este QR ya no puede reutilizarse.');selectedRedemption=await buscarCanjePorToken(db,selectedRedemption.token);renderRedemption(selectedRedemption)}catch(e){alert(e.message)}}
+$('btn-find-redemption').onclick=()=>findRedemption($('redeem-token').value);$('redeem-token').addEventListener('keydown',e=>{if(e.key==='Enter')findRedemption(e.target.value)});
+$('btn-open-redeem-scanner').onclick=async()=>{scannerBusy=false;show('modal-redeem-scanner');redeemScanner=new Html5Qrcode('redeem-reader');try{await redeemScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},async text=>{if(scannerBusy)return;scannerBusy=true;await redeemScanner.stop().catch(()=>{});hide('modal-redeem-scanner');$('redeem-token').value=text;await findRedemption(text)})}catch(e){alert('No fue posible abrir la cámara. Revisa los permisos HTTPS.');hide('modal-redeem-scanner')}};
+$('btn-close-redeem-scanner').onclick=async()=>{if(redeemScanner)await redeemScanner.stop().catch(()=>{});hide('modal-redeem-scanner')};
+</script>
+</body></html>

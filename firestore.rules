@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Mantiene compatible el acceso actual de clientes por documento.
+    // Para máxima seguridad, migra luego a Firebase Authentication para clientes.
+    match /usuarios/{userId} {
+      allow create, read, update: if true;
+      allow delete: if isAdmin();
+
+      match /historial/{movementId} {
+        allow create, read: if true;
+        allow update, delete: if isAdmin();
+      }
+
+      match /canjes/{redemptionId} {
+        allow create, read: if true;
+        allow update: if isAdmin();
+        allow delete: if false;
+      }
+    }
+
+    match /promociones/{promoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /canjes/{redemptionId} {
+      allow create, read: if true;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
